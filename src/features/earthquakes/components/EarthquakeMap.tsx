@@ -3,12 +3,24 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, ZoomControl } from 'rea
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import styled from 'styled-components'
-import { useTheme } from 'styled-components'
+import { useTheme, DefaultTheme } from 'styled-components'
 import { Earthquake } from '@/lib/types'
 import { formatDate, formatDepth, getMagnitudeColor, getMagnitudeLabel } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { MapLegend } from './MapLegend'
 import { CustomZoomControls } from './ZoomControls'
+
+// Fix Leaflet icons for production build
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
+import markerIcon from 'leaflet/dist/images/marker-icon.png'
+import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+
+delete (L.Icon.Default.prototype as { _getIconUrl?: () => string })._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+})
 
 const MapWrapper = styled.div`
   width: 100%;
@@ -39,15 +51,6 @@ const LocationButton = styled(Button)`
   }
 `
 
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
 
 const createCustomIcon = (magnitude: number, color: string, currentZoom: number = 2) => {
   // Tamanho do marker baseado na magnitude e zoom
@@ -82,16 +85,14 @@ const createCustomIcon = (magnitude: number, color: string, currentZoom: number 
 }
 
 interface MapControllerProps {
-  center: [number, number]
   zoom: number
   earthquake?: Earthquake
 }
 
-const MapController = ({ center, zoom, earthquake }: MapControllerProps) => {
+const MapController = ({ zoom, earthquake }: MapControllerProps) => {
   const map = useMap()
   const isUserInteractingRef = useRef(false)
   const lastEarthquakeIdRef = useRef<string | null>(null)
-  const lastCenterRef = useRef<[number, number] | null>(null)
 
   useEffect(() => {
     // Detectar quando o usuário está interagindo com o mapa
@@ -164,7 +165,7 @@ const MapController = ({ center, zoom, earthquake }: MapControllerProps) => {
 
 interface EarthquakeMarkerProps {
   earthquake: Earthquake
-  theme: any
+  theme: DefaultTheme
   onMarkerClick?: (earthquake: Earthquake) => void
 }
 
@@ -297,7 +298,7 @@ EarthquakeMarker.displayName = 'EarthquakeMarker'
 
 interface EarthquakeMarkersProps {
   earthquakes: Earthquake[]
-  theme: any
+  theme: DefaultTheme
   onMarkerClick?: (earthquake: Earthquake) => void
 }
 
@@ -391,7 +392,6 @@ export const EarthquakeMap = ({
         <ZoomControl position="topright" />
         <CustomZoomControls />
         <MapController
-          center={userLocation || defaultCenter}
           zoom={userLocation ? 8 : defaultZoom}
           earthquake={activeEarthquake || undefined}
         />

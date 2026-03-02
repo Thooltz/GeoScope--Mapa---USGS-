@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react'
+import { Component, ErrorInfo, ReactNode } from 'react'
 import styled from 'styled-components'
 import { Button } from './ui/Button'
 
@@ -85,8 +85,10 @@ export class ErrorBoundary extends Component<Props, State> {
           </ErrorMessage>
           <Button
             onClick={() => {
-              this.setState({ hasError: false, error: null, errorInfo: null })
-              window.location.reload()
+              if (typeof window !== 'undefined') {
+                this.setState({ hasError: false, error: null, errorInfo: null })
+                window.location.reload()
+              }
             }}
           >
             Recarregar página

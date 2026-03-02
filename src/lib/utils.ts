@@ -1,4 +1,5 @@
 import { Earthquake } from './types'
+import { Theme } from '../styles/theme'
 
 export const formatDate = (timestamp: number): string => {
   const date = new Date(timestamp)
@@ -20,7 +21,7 @@ export const formatDepth = (depth: number): string => {
   return `${depth.toFixed(2)} km`
 }
 
-export const getMagnitudeColor = (magnitude: number, theme: any): string => {
+export const getMagnitudeColor = (magnitude: number, theme: Theme): string => {
   if (magnitude < 2.5) return theme.colors.magnitude.low
   if (magnitude < 5) return theme.colors.magnitude.medium
   return theme.colors.magnitude.high
